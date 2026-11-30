@@ -2,7 +2,7 @@
 import { APIClanMember } from "@/lib/type";
 import { useState, type FormEvent } from "react";
 
-export default function CwlMemberPopup({ members, clanTag, open, onClose, onSuccess }: {members:APIClanMember[], clanTag: string; open: boolean; onClose: () => void; onSuccess?: () => void }) {
+export default function CwlMemberPopup({  clanTag, open, onClose, onSuccess }: { clanTag: string; open: boolean; onClose: () => void; onSuccess?: () => void }) {
   const [name, setName] = useState("");
   const [tag, setTag] = useState("");
   const [th, setTh] = useState("18");

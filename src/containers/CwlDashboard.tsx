@@ -161,7 +161,7 @@ export default function CwlDashboard({ clans, isAdmin, membersByClan }: Props) {
 
       {selectedClan && (
         <CwlMemberPopup
-          members={candidates}
+          // members={candidates}
           clanTag={selectedClan.tag}
           open={rosterOpen}
           onClose={() => setRosterOpen(false)}
