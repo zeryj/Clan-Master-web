@@ -10,7 +10,8 @@ import { useCwlMembers } from "@/hook/useSupabase";
 import type { APIClanMember } from "@/lib/type";
 import type { ClanConfig } from "@/lib/clanData";
 import { initials } from "@/lib/clanData";
-
+import Link from "next/link"
+import { GoArrowUpRight } from "react-icons/go";
 function ClanCard({ clan, active, isAdmin, onClick }: { clan: ClanConfig; active: boolean; isAdmin: boolean; onClick: () => void }) {
   const { data = [], isLoading } = useCwlMembers(clan.tag);
   // Pengunjung hanya melihat clan yang sudah memiliki peserta CWL. Admin tetap
@@ -32,7 +33,12 @@ function ClanCard({ clan, active, isAdmin, onClick }: { clan: ClanConfig; active
         <span className="badge badge-gold">CWL Roster</span>
         <span className="clan-card-members">{data.length} pemain</span>
       </div>
-      <div className="clan-card-status"><span className={`badge ${active ? "badge-green" : "badge-gray"}`}>{active ? "Dipilih" : "Lihat roster"}</span></div>
+      <div className="flex justify-between items-center">
+        <Link rel="stylesheet" className="btn btn-ghost !px-2 !py-1 !text-[12px]" href={`https://link.clashofclans.com/en?action=OpenClanProfile&tag=%23${encodeURIComponent(clan.tag)}`}>
+          <GoArrowUpRight/><span className="">In Game</span>
+        </Link>
+        <div className="clan-card-status"><span className={`badge ${active ? "badge-green" : "badge-gray"}`}>{active ? "Dipilih" : "Lihat roster"}</span></div>
+      </div>
     </button>
   );
 }
