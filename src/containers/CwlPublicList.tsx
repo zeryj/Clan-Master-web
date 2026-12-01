@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import CwlStats from "@/containers/CwlStats";
 import { useCwlMemberSearch } from "@/hook/cwl";
-import { useAllCwlMembers } from "@/hook/useSupabase";
+import { useCwlMembers } from "@/hook/useSupabase";
 import { type APIClanMember, normalizeTag } from "@/lib/type";
 
 interface Props {
@@ -15,7 +15,7 @@ interface Props {
  * (clan ditambahkan oleh admin, peserta sudah paham clan mereka masing-masing).
  */
 export default function CwlPublicList({ onAdminClick }: Props) {
-  const { data = [], isLoading, isError } = useAllCwlMembers();
+  const { data = [], isLoading, isError } = useCwlMembers();
 
   // Gabungkan semua clan, hapus duplikat tag, urutkan TH tertinggi lalu nama.
   const members = useMemo(() => {
@@ -34,7 +34,8 @@ export default function CwlPublicList({ onAdminClick }: Props) {
     );
   }, [data]);
 
-  const { searchTerm, setSearchTerm, filteredMembers } = useCwlMemberSearch(members);
+  const { searchTerm, setSearchTerm, filteredMembers } =
+    useCwlMemberSearch(members);
 
   return (
     <>
@@ -45,13 +46,20 @@ export default function CwlPublicList({ onAdminClick }: Props) {
           <h2>Daftar Peserta</h2>
           <span style={{ display: "flex", gap: 8, alignItems: "center" }}>
             <span className="badge badge-gold">Diurutkan TH</span>
-            <button type="button" className="btn btn-ghost" onClick={onAdminClick}>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={onAdminClick}
+            >
               🔒 Admin
             </button>
           </span>
         </div>
 
-        <div className="filters" style={{ padding: "12px 18px 0", marginBottom: 0 }}>
+        <div
+          className="filters"
+          style={{ padding: "12px 18px 0", marginBottom: 0 }}
+        >
           <input
             className="search-input"
             value={searchTerm}
@@ -60,7 +68,11 @@ export default function CwlPublicList({ onAdminClick }: Props) {
             aria-label="Cari peserta CWL"
           />
           {searchTerm && (
-            <button type="button" className="filter-btn" onClick={() => setSearchTerm("")}>
+            <button
+              type="button"
+              className="filter-btn"
+              onClick={() => setSearchTerm("")}
+            >
               Reset
             </button>
           )}
@@ -69,7 +81,9 @@ export default function CwlPublicList({ onAdminClick }: Props) {
         {isLoading ? (
           <p className="empty-state">Memuat peserta CWL...</p>
         ) : isError ? (
-          <p className="empty-state">Gagal memuat peserta CWL. Coba muat ulang halaman.</p>
+          <p className="empty-state">
+            Gagal memuat peserta CWL. Coba muat ulang halaman.
+          </p>
         ) : filteredMembers.length > 0 ? (
           <div style={{ overflowX: "auto" }}>
             <table className="player-table">
@@ -86,15 +100,25 @@ export default function CwlPublicList({ onAdminClick }: Props) {
                   return (
                     <tr key={normalizeTag(m.tag)} className="static">
                       <td>
-                        <span className={`rank-num ${i < 3 && !searchTerm ? "top" : ""}`}>{i + 1}</span>
+                        <span
+                          className={`rank-num ${i < 3 && !searchTerm ? "top" : ""}`}
+                        >
+                          {i + 1}
+                        </span>
                       </td>
                       <td>
-                        <span className="player-name">{m.name || "Tanpa Nama"}</span>
+                        <span className="player-name">
+                          {m.name || "Tanpa Nama"}
+                        </span>
                         <span className="sub">{m.tag}</span>
                       </td>
                       <td>
                         {th ? (
-                          <span className={`th-badge ${th >= 16 ? "high" : ""}`}>{th}</span>
+                          <span
+                            className={`th-badge ${th >= 16 ? "high" : ""}`}
+                          >
+                            {th}
+                          </span>
                         ) : (
                           <span className="muted">—</span>
                         )}
