@@ -140,7 +140,7 @@ Tampilan mengikuti `clan-master-dashboard.html`. CSS desain ada di `src/app/glob
 | Raid | `/raid` | API capital raid seasons |
 | Ranked | `/leagues/legends/1..3` | route `/api/leagues/legends/*` |
 
-Maskot hero opsional: taruh gambar di `public/maskot.png` (disembunyikan otomatis jika tidak ada).
+Maskot hero menggunakan `public/maskot.webp` (format WebP direkomendasikan untuk ukuran file lebih kecil).
 
 ## Admin CWL
 
@@ -154,4 +154,26 @@ ADMIN_SESSION_SECRET=string-acak-panjang
 ```
 
 Password dicek di server; sesi disimpan di cookie httpOnly selama 8 jam. Endpoint `POST/DELETE /api/cwl` dan `POST /api/clans` menolak request tanpa sesi admin.
-Tombol "Tambah clan" menyimpan ke tabel Supabase `clans` (`name`, `tag`, `logo`), jadi tabel itu harus mengizinkan insert dengan kunci yang dipakai aplikasi.
+Tombol "Tambah clan" menyimpan ke tabel Supabase `clans` (`name`, `tag`, `logo`), jadi tabel itu harus mengizinkan insert dengan kunci yang dipakai aplikasi. Daftar anggota yang dipilih dari API clan tidak otomatis masuk roster CWL; admin tetap memilih pemain yang akan didaftarkan.
+
+
+## Admin roster: sumber anggota clan dan tambah pemain
+
+- Admin dapat menambahkan clan dari tab Roster menggunakan **Clan Tag**. Nama dan badge clan diambil dari API Clash of Clans/ClashKing, lalu disimpan ke tabel `clans`.
+- Saat admin membuka panel roster clan, tombol **Tambah pemain** memuat daftar anggota clan tersebut dari API. Admin dapat mencari berdasarkan nama atau Player Tag, memilih satu atau beberapa pemain, lalu menambahkannya sekaligus ke roster CWL website.
+- Jika pemain tidak ada dalam daftar anggota clan, admin dapat membuka tab **Add by Player Tag**. Tekan **Ambil data** untuk mengisi nama dan Town Hall dari API, lalu simpan ke roster clan yang sedang dipilih. Pemain boleh berasal dari clan lain atau tidak sedang berada di clan mana pun.
+- Untuk menghindari kegagalan insert karena kebijakan RLS Supabase, tambahkan `SUPABASE_SERVICE_ROLE_KEY` di environment server (mis. `.env.local` atau environment deployment). Jangan gunakan prefix `NEXT_PUBLIC_` untuk key ini. Jika tidak disetel, aplikasi tetap mencoba menggunakan anon key dan policy RLS yang sudah ada.
+
+```bash
+SUPABASE_SERVICE_ROLE_KEY=isi_service_role_secret_dari_supabase
+```
+
+
+## Optimasi produksi (tambahan)
+
+- Set `NEXT_PUBLIC_SITE_URL` ke URL produksi penuh (contoh `https://domain-kamu.com`) agar metadata canonical base dan sitemap dapat dibuat dengan URL yang benar.
+- Endpoint pencarian roster menggunakan `GET /api/cwl?q=nama-atau-tag` dan membatasi hasil pencarian maksimal 30 pemain.
+- Endpoint `GET /api/players` dan `GET /api/clan-members` hanya dapat dipakai saat sesi admin valid.
+- Untuk operasi tulis Supabase di server, gunakan `SUPABASE_SERVICE_ROLE_KEY` sebagai environment variable server-only. Jangan pernah memakai prefix `NEXT_PUBLIC_` untuk service role key.
+- Rate limit login bawaan berjalan per proses. Untuk deployment multi-instance/serverless, tambahkan rate limiter terdistribusi (Redis atau layanan edge) agar batas percobaan berlaku konsisten lintas instance.
+- Gambar maskot menggunakan WebP (`public/maskot.webp`) untuk mengurangi transfer awal; file PNG sumber tetap dipertahankan.

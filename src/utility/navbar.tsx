@@ -2,26 +2,21 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ReactNode } from "react";
-import { IoHomeSharp, IoTrophy } from "react-icons/io5";
-import { GiHamburgerMenu } from "react-icons/gi";
-import { LuSwords } from "react-icons/lu";
-import { MdLeaderboard } from "react-icons/md";
 
 interface NavItem {
   href: string;
   label: string;
-  icon: ReactNode;
+  icon: string;
   match: (path: string) => boolean;
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { href: "/", label: "Dashboard", icon: <IoHomeSharp />, match: (p) => p === "/" },
-  { href: "/clans", label: "Roster", icon: <GiHamburgerMenu />, match: (p) => p.startsWith("/clans") },
-  { href: "/war", label: "War", icon: <LuSwords />, match: (p) => p.startsWith("/war") },
-  { href: "/cwl", label: "CWL", icon: <IoTrophy />, match: (p) => p.startsWith("/cwl") },
+  { href: "/", label: "Dashboard", icon: "⌂", match: (p) => p === "/" },
+  { href: "/clans", label: "Roster", icon: "☰", match: (p) => p.startsWith("/clans") },
+  { href: "/war", label: "War", icon: "⚔", match: (p) => p.startsWith("/war") },
+  { href: "/cwl", label: "CWL", icon: "🏆", match: (p) => p.startsWith("/cwl") },
   { href: "/raid", label: "Raid", icon: "🏛", match: (p) => p.startsWith("/raid") },
-  { href: "/leagues/legends/2", label: "Ranked", icon: <MdLeaderboard />, match: (p) => p.startsWith("/leagues") },
+  { href: "/leagues/legends/2", label: "Ranked", icon: "📊", match: (p) => p.startsWith("/leagues") },
 ];
 
 const BOTTOM_LABEL: Record<string, string> = { Dashboard: "Home" };

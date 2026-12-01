@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import CwlStats from "@/containers/CwlStats";
 import { useCwlMemberSearch } from "@/hook/cwl";
-import { useCwlMembers } from "@/hook/useSupabase";
+import { useAllCwlMembers } from "@/hook/useSupabase";
 import { type APIClanMember, normalizeTag } from "@/lib/type";
 
 interface Props {
@@ -15,7 +15,7 @@ interface Props {
  * (clan ditambahkan oleh admin, peserta sudah paham clan mereka masing-masing).
  */
 export default function CwlPublicList({ onAdminClick }: Props) {
-  const { data = [], isLoading, isError } = useCwlMembers();
+  const { data = [], isLoading, isError } = useAllCwlMembers();
 
   // Gabungkan semua clan, hapus duplikat tag, urutkan TH tertinggi lalu nama.
   const members = useMemo(() => {

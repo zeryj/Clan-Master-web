@@ -111,7 +111,7 @@ export function useLegendLeaderboard(id: 1 | 2 | 3 = 1) {
   const query = useQuery<LegendResponse>({
     queryKey: ["legend-leaderboard", id],
     queryFn: async ({ signal }) => {
-      const res = await fetch(`/api/leagues/legends/1`, { signal });
+      const res = await fetch(`/api/leagues/legends/${id}`, { signal });
       if (!res.ok) {
         throw new Error(`Gagal mengambil data liga (Status: ${res.status})`);
       }

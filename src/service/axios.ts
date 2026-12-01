@@ -13,7 +13,7 @@ export const cocClient = axios.create({
   headers: {
     Accept: "application/json",
   },
-  timeout: 60000,
+  timeout: 15000,
 });
 
 cocClient.interceptors.request.use(
@@ -27,10 +27,8 @@ cocClient.interceptors.request.use(
 
     
     request.baseURL = OFFICIAL_COC_BASE_URL;
-    const token =
-      process.env.API_COC ||
-      process.env.API_KEY ||
-      process.env.NEXT_PUBLIC_API_KEY;
+    // Jangan pernah memakai variabel NEXT_PUBLIC_* untuk secret: nilainya ikut terkirim ke browser.
+    const token = process.env.API_COC || process.env.API_KEY;
     if (token) {
       request.headers.Authorization = `Bearer ${token}`;
     }

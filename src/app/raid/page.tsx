@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
 import { formatCompact, loadClans, timeLeft } from "@/lib/clanData";
+
+export const metadata: Metadata = { title: "Raid Weekend", description: "Lihat kontribusi pemain dan progres Capital Raid Weekend Clan Master." };
 
 export const revalidate = 120;
 

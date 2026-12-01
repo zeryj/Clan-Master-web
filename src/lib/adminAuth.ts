@@ -21,7 +21,7 @@ function safeEqual(a: string, b: string): boolean {
 /** Cek password admin (dibandingkan dengan ADMIN_PASSWORD di server). */
 export function checkPassword(input: string): boolean {
   const expected = process.env.ADMIN_PASSWORD;
-  if (!expected) return false;
+  if (!expected || typeof input !== "string" || input.length > 1024) return false;
   // HMAC dulu supaya panjang sama dan perbandingan konstan-waktu
   const k = "pw-compare";
   return safeEqual(sign(input, k), sign(expected, k));
@@ -41,8 +41,10 @@ export function createSessionToken(): string {
 export function verifySessionToken(token?: string): boolean {
   const key = secret();
   if (!key || !token) return false;
-  const [exp, sig] = token.split(".");
-  if (!exp || !sig) return false;
+  const parts = token.split(".");
+  if (parts.length !== 2) return false;
+  const [exp, sig] = parts;
+  if (!/^\d{1,12}$/.test(exp) || !/^[a-f0-9]{64}$/i.test(sig)) return false;
   if (!safeEqual(sig, sign(exp, key))) return false;
   return Number(exp) > Math.floor(Date.now() / 1000);
 }

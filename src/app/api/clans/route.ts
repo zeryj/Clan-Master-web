@@ -1,5 +1,5 @@
 import { isAdminSession } from "@/lib/adminAuth";
-import { supabase } from "@/lib/supabase";
+import { getSupabaseWriteClient } from "@/lib/supabaseAdmin";
 import { normalizeTag } from "@/lib/type";
 import { officialClansApi } from "@/service/endpoints";
 
@@ -22,12 +22,17 @@ export async function POST(req: Request) {
     return Response.json({ error: "Format tag clan tidak valid." }, { status: 400 });
   }
 
-  const { data: existing, error: listError } = await supabase.from("clans").select("id, tag");
+  const writeDb = getSupabaseWriteClient();
+  const { data: existing, error: listError } = await writeDb
+    .from("clans")
+    .select("id")
+    .in("tag", [`#${clean}`, clean])
+    .limit(1);
   if (listError) {
-    console.error("POST clans (list):", listError.message);
-    return Response.json({ error: "Gagal membaca daftar clan." }, { status: 500 });
+    console.error("POST clans (duplicate check):", listError.message);
+    return Response.json({ error: "Gagal memeriksa daftar clan." }, { status: 500 });
   }
-  if ((existing ?? []).some((c) => normalizeTag(String(c.tag)) === clean)) {
+  if ((existing ?? []).length > 0) {
     return Response.json({ error: "Clan ini sudah ada di daftar." }, { status: 409 });
   }
 
@@ -42,7 +47,7 @@ export async function POST(req: Request) {
   }
 
   const logo = clan.badgeUrls?.large || clan.badgeUrls?.medium || clan.badgeUrls?.small || "";
-  const { data, error } = await supabase
+  const { data, error } = await writeDb
     .from("clans")
     .insert({ name: clan.name, tag: `#${clean}`, logo })
     .select("*")
@@ -51,7 +56,7 @@ export async function POST(req: Request) {
   if (error) {
     console.error("POST clans (insert):", error.message);
     return Response.json(
-      { error: "Gagal menyimpan clan. Pastikan tabel clans mengizinkan insert." },
+      { error: "Gagal menyimpan clan ke Supabase. Pastikan SUPABASE_SERVICE_ROLE_KEY tersedia di server atau policy INSERT tabel clans mengizinkan admin." },
       { status: 500 },
     );
   }

@@ -1,5 +1,6 @@
 import { isAxiosError } from "axios";
 import { NextResponse } from "next/server";
+import { isAdminSession } from "@/lib/adminAuth";
 import { getCache, setCache } from "@/lib/cache";
 import type {
   APIClanMember,
@@ -15,7 +16,8 @@ const CACHE_TTL_SECONDS = 180;
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
-    const forceRefresh = searchParams.get("forceRefresh") === "true";
+    const forceRefresh =
+      searchParams.get("forceRefresh") === "true" && (await isAdminSession());
 
     
     if (!forceRefresh) {

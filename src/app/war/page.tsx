@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import { loadClans, timeLeft } from "@/lib/clanData";
 import type { APIClanWar } from "@/lib/type";
+
+export const metadata: Metadata = { title: "Clan War", description: "Pantau status perang clan, skor bintang, dan performa serangan Clan Master." };
 
 export const revalidate = 60;
 

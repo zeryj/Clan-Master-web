@@ -4,7 +4,7 @@ import RosterTable from "@/components/RosterTable";
 import CwlRosterPanel from "@/containers/CwlRosterPanel";
 import { isAdminSession } from "@/lib/adminAuth";
 import { getConfiguredClans, getCwlTags } from "@/lib/clanData";
-import { type APIClanMember, normalizeTag } from "@/lib/type";
+import { normalizeTag } from "@/lib/type";
 import { officialClansApi } from "@/service/endpoints";
 
 interface PageProps {
@@ -27,21 +27,6 @@ export default async function ClanRosterPage({ params }: PageProps) {
   const clan = clanResult.clan;
   const isAdmin = await isAdminSession();
 
-  // Admin memilih pemain dari semua clan yang terhubung untuk ditambahkan ke roster CWL.
-  const candidates: APIClanMember[] = [];
-  if (isAdmin) {
-    const groups = await Promise.all(
-      clans.map(async (c) => {
-        try {
-          const res = await officialClansApi.getClanMembers(c.tag);
-          return (res?.items ?? []).map((m) => ({ ...m, clanName: c.name }));
-        } catch {
-          return [] as APIClanMember[];
-        }
-      }),
-    );
-    candidates.push(...groups.flat());
-  }
   const badge = clan?.badgeUrls?.large || clan?.badgeUrls?.medium || clan?.badgeUrls?.small;
 
   return (
@@ -97,7 +82,6 @@ export default async function ClanRosterPage({ params }: PageProps) {
             clanTag={clan.tag}
             clanName={clan.name}
             isAdmin={isAdmin}
-            candidates={candidates}
           />
 
           <div style={{ height: 16 }} />

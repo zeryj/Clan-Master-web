@@ -16,6 +16,8 @@ export default function CwlMemberManager({
   onUpdate,
 }: CwlMemberManagerProps) {
   const [open, setOpen] = useState(false);
+  void members; // Kept in the public props for compatibility with existing callers.
+
 
   return (
     <div>
@@ -23,8 +25,7 @@ export default function CwlMemberManager({
         Tambah ke CWL
       </button>
       <CwlMemberPopup
-        // members={members}
-        clanTag={clanTag || ""}
+        clanTag={clanTag ?? ""}
         open={open}
         onClose={() => setOpen(false)}
         onSuccess={onUpdate}

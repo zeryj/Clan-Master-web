@@ -84,35 +84,33 @@ export default function RosterTable({ members, cwlTags, clanName }: Props) {
           <table className="player-table">
             <thead>
               <tr>
-                <th>#</th>
-                <th>Player</th>
-                <th>TH</th>
-                <th>Role</th>
-                <th className="hide-mobile">League</th>
-                <th className="num">Trophies</th>
+                <th scope="col">#</th>
+                <th scope="col">Player</th>
+                <th scope="col">TH</th>
+                <th scope="col">Role</th>
+                <th scope="col" className="hide-mobile">League</th>
+                <th scope="col" className="num">Trophies</th>
               </tr>
             </thead>
             <tbody>
               {list.map((m, i) => {
                 const starter = isStarter(m);
                 return (
-                  <tr
-                    key={m.tag}
-                    tabIndex={0}
-                    onClick={() => setSelected(m)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        setSelected(m);
-                      }
-                    }}
-                  >
+                  <tr key={m.tag}>
                     <td>
                       <span className={`rank-num ${i < 3 ? "top" : ""}`}>{i + 1}</span>
                     </td>
                     <td>
-                      <span className="player-name">{m.name || "Tanpa Nama"}</span>
-                      <span className="sub">{m.tag}</span>
+                      <button
+                        type="button"
+                        className="player-row-trigger"
+                        onClick={() => setSelected(m)}
+                        aria-haspopup="dialog"
+                        aria-label={`Lihat detail ${m.name || "pemain"} ${m.tag}`}
+                      >
+                        <span className="player-name">{m.name || "Tanpa Nama"}</span>
+                        <span className="sub">{m.tag}</span>
+                      </button>
                     </td>
                     <td>
                       <span className={`th-badge ${m.townHallLevel >= 16 ? "high" : ""}`}>
@@ -163,14 +161,12 @@ export default function RosterTable({ members, cwlTags, clanName }: Props) {
         onKeyDown={(e) => {
           if (e.key === "Escape") setSelected(null);
         }}
-        role="dialog"
-        aria-modal="true"
         aria-hidden={!selected}
       >
         {selected && (
-          <div className="modal">
+          <div className="modal" role="dialog" aria-modal="true" aria-labelledby="roster-player-modal-title">
             <div className="modal-header">
-              <h2>{selected.name}</h2>
+              <h2 id="roster-player-modal-title">{selected.name}</h2>
               <button type="button" className="modal-close" onClick={() => setSelected(null)} aria-label="Tutup">
                 ×
               </button>

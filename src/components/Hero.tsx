@@ -1,11 +1,7 @@
-"use client";
-
+import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
 
 export default function Hero() {
-  const [mascotOk, setMascotOk] = useState(true);
-
   return (
     <div className="hero">
       <div className="hero-content">
@@ -27,17 +23,17 @@ export default function Hero() {
           </Link>
         </div>
       </div>
-      {mascotOk && (
-        <div className="hero-mascot-wrap">
-          {/* biome-ignore lint/performance/noImgElement: maskot opsional di /public, disembunyikan bila tidak ada */}
-          <img
-            src="/maskot.png"
-            alt="Clan Master Mascot"
-            className="hero-mascot"
-            onError={() => setMascotOk(false)}
-          />
-        </div>
-      )}
+      <div className="hero-mascot-wrap">
+        <Image
+          src="/maskot.webp"
+          alt="Clan Master Mascot"
+          className="hero-mascot"
+          width={680}
+          height={680}
+          sizes="(max-width: 768px) 210px, 340px"
+          priority
+        />
+      </div>
     </div>
   );
 }

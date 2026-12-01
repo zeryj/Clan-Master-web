@@ -2,10 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   /* config options here */
-  allowedDevOrigins: ["192.168.1.4"],
-  experimental: {
-    agentFeedback: true,
-  },
+  poweredByHeader: false,
+  compress: true,
   reactCompiler: true,
   turbopack: {
     rules: {
@@ -16,6 +14,8 @@ const nextConfig: NextConfig = {
     },
   },
   images: {
+    formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 60 * 60 * 24,
     remotePatterns: [
       {
         protocol: "https",

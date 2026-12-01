@@ -2,11 +2,15 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import ClanCwlList from "@/containers/ClanCwlList";
-import CwlMemberPopup from "@/containers/CwlMemberPopup";
-import { useCwlMembers } from "@/hook/useSupabase";
-import type { APIClanMember } from "@/lib/type"
+import dynamic from "next/dynamic";
 
-export default function CwlRosterPanel({ clanTag, clanName, isAdmin }: { clanTag: string; clanName: string; isAdmin: boolean; candidates?: APIClanMember[] }) {
+const CwlMemberPopup = dynamic(() => import("@/containers/CwlMemberPopup"), {
+  ssr: false,
+  loading: () => <div className="empty-state" role="status">Memuat form pemain...</div>,
+});
+import { useCwlMembers } from "@/hook/useSupabase";
+
+export default function CwlRosterPanel({ clanTag, clanName, isAdmin }: { clanTag: string; clanName: string; isAdmin: boolean }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const { data, isSuccess } = useCwlMembers(clanTag);
@@ -25,6 +29,13 @@ export default function CwlRosterPanel({ clanTag, clanName, isAdmin }: { clanTag
       {!isAdmin && <p className="muted" style={{ padding: "0 18px 14px", fontSize: ".82rem" }}>Daftar pemain dikelola oleh admin.</p>}
     </div>
     <ClanCwlList tag={clanTag} name={clanName} page={isAdmin ? "admin" : "member"} />
-    <CwlMemberPopup clanTag={clanTag} open={open && isAdmin} onClose={() => setOpen(false)} onSuccess={() => router.refresh()} />
+    {open && isAdmin && (
+      <CwlMemberPopup
+        clanTag={clanTag}
+        open
+        onClose={() => setOpen(false)}
+        onSuccess={() => router.refresh()}
+      />
+    )}
   </>;
 }

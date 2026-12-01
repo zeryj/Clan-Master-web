@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { supabase } from "@/lib/supabase";
 import type {
   APICapitalRaidSeason,
@@ -21,7 +22,8 @@ export interface ClanBundle {
   raid?: APICapitalRaidSeason;
 }
 
-export async function getConfiguredClans(): Promise<ClanConfig[]> {
+/** Dibungkus `cache()` React: beberapa komponen dalam satu request hanya memicu 1 query Supabase. */
+export const getConfiguredClans = cache(async (): Promise<ClanConfig[]> => {
   const { data, error } = await supabase
     .from("clans")
     .select("*")
@@ -31,7 +33,7 @@ export async function getConfiguredClans(): Promise<ClanConfig[]> {
     return [];
   }
   return (data ?? []) as ClanConfig[];
-}
+});
 
 async function safe<T>(fn: () => Promise<T>): Promise<T | undefined> {
   try {
@@ -128,8 +130,8 @@ export function formatCompact(n: number): string {
 /** Tag (tanpa #) peserta CWL sebuah clan, dari tabel `cwl_members` di Supabase. */
 export async function getCwlTags(clanTag: string): Promise<string[]> {
   const clean = clanTag.trim().replace(/^#/, "").toUpperCase();
-  const { data: clans } = await supabase.from("clans").select("id, tag");
-  const clan = (clans ?? []).find(
+  const clans = await getConfiguredClans();
+  const clan = clans.find(
     (c) => String(c.tag).trim().replace(/^#/, "").toUpperCase() === clean,
   );
   if (!clan) return [];

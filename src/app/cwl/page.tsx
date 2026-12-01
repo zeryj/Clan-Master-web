@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import CwlGroupView from "@/containers/CwlGroupView";
 import { getConfiguredClans } from "@/lib/clanData";
@@ -6,6 +7,8 @@ import type { CwlSummary } from "@/lib/cwlTypes";
 import { normalizeTag } from "@/lib/type";
 
 // Data CWL berubah selama war berlangsung, dan clan dipilih lewat ?clan=.
+export const metadata: Metadata = { title: "Clan War League", description: "Pantau grup Clan War League, jadwal ronde, dan roster CWL Clan Master." };
+
 export const dynamic = "force-dynamic";
 
 interface PageProps {
